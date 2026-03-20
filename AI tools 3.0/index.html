@@ -1,0 +1,2178 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Aura 画布 - 专业工作区</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+
+:root {
+  /* 现代 SaaS 极简调色板 */
+  --bg: #F8F6F0; /* 暖白底色 */
+  --card: #FFFFFF;
+  --accent: #111827; /* 深炭黑主色调 */
+  --accent-hover: #374151; /* 悬浮深灰 */
+  --text: #111827;
+  --text-secondary: #6B7280;
+  --border-light: rgba(0, 0, 0, 0.06);
+  --border-focus: rgba(17, 24, 39, 0.15);
+  
+  --radius-card: 20px;
+  --radius-btn: 999px; /* 胶囊圆角 */
+  --radius-input: 12px;
+  
+  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.02);
+  --shadow-md: 0 4px 20px rgba(0, 0, 0, 0.04);
+  --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.08);
+  
+  --font: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --code-font: "JetBrains Mono", "Fira Code", monospace;
+  --gap: 20px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font);
+  font-size: 15px;
+  line-height: 1.6;
+  letter-spacing: -0.01em;
+  background: var(--bg);
+  color: var(--text);
+  overflow-x: hidden;
+  position: relative;
+  animation: fadeIn 0.8s ease-out;
+}
+
+/* 右上角极简紫色光晕 */
+body::before {
+  content: '';
+  position: fixed;
+  top: -10vh;
+  right: -10vw;
+  width: 70vw;
+  height: 70vh;
+  background-image: radial-gradient(circle at 50% 50%, rgba(220, 212, 255, 0.45) 0%, transparent 60%);
+  z-index: -1;
+  pointer-events: none;
+  filter: blur(40px);
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+h1, h2, h3, h4, h5, h6 {
+  letter-spacing: -0.02em;
+  font-weight: 700;
+  margin: 0 0 16px 0;
+  line-height: 1.2;
+  color: var(--text);
+}
+
+::selection {
+  background: rgba(17, 24, 39, 0.15);
+}
+
+/* 隐藏滚动条 */
+::-webkit-scrollbar { width: 4px; height: 4px; }
+::-webkit-scrollbar-thumb { background: rgba(0, 0, 0, 0.1); border-radius: 2px; }
+::-webkit-scrollbar-track { background: transparent; }
+
+/* Header - 改为左对齐纯粹 Logo 感 */
+header {
+  padding: 24px 32px;
+  text-align: left;
+  font-size: 1.25rem;
+  font-weight: 800;
+  font-family: var(--font);
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: transparent;
+  color: var(--text);
+  letter-spacing: -0.03em;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+header::before {
+  content: '✦';
+  font-size: 1.4rem;
+}
+
+.layout {
+  display: flex;
+  min-height: calc(100vh - 80px);
+}
+
+.sidebar {
+  position: sticky;
+  top: 80px;
+  height: calc(100vh - 80px);
+  width: 64px;
+  padding: 10px 8px;
+  background: transparent;
+  border-right: 1px solid var(--border-light);
+  overflow-y: auto;
+}
+
+.sidebar h3 { display: none; }
+
+.sidebar a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px;
+  margin: 8px 0;
+  color: var(--text-secondary);
+  text-decoration: none;
+  border-radius: 12px;
+  transition: all 0.2s ease;
+  font-size: 18px;
+}
+
+.sidebar a:hover {
+  color: var(--text);
+  background: rgba(0, 0, 0, 0.04);
+  transform: translateY(-1px);
+}
+
+.sidebar a.active {
+  color: var(--text);
+  background: rgba(0, 0, 0, 0.06);
+  font-weight: 600;
+}
+
+.content {
+  flex: 1;
+  padding: 32px;
+  max-width: 90%;
+  margin: 0 auto;
+  width: 100%;
+}
+
+.section {
+  margin-bottom: 56px;
+}
+
+/* 全局搜索 */
+.search-container {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 40px;
+}
+
+.search {
+  width: 100%;
+  padding: 16px 24px;
+  border-radius: var(--radius-btn);
+  border: 1px solid var(--border-light);
+  background: var(--card);
+  color: var(--text);
+  font-size: 15px;
+  transition: all 0.2s ease;
+  box-shadow: var(--shadow-sm);
+}
+
+.search::placeholder { color: var(--text-secondary); }
+
+.search:focus {
+  outline: none;
+  background: #ffffff;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--border-focus);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: var(--gap);
+}
+
+/* 卡片基础样式 */
+.card {
+  background: var(--card);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-card);
+  padding: 24px;
+  box-shadow: var(--shadow-md);
+  transition: all 0.3s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-lg);
+  border-color: rgba(0, 0, 0, 0.1);
+}
+
+/* 工具卡片 */
+.tool-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px;
+}
+
+.tool-body {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex: 1;
+}
+
+.tool-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: #F3F4F6;
+  padding: 6px;
+  object-fit: contain;
+}
+
+.tool-text {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.tool-name {
+  font-weight: 600;
+  color: var(--text);
+  font-size: 15px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tool-url {
+  font-size: 13px;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tool-delete {
+  opacity: 0;
+  border: none;
+  background: rgba(0, 0, 0, 0.04);
+  color: var(--text-secondary);
+  border-radius: 50%;
+  width: 32px;
+  height: 32px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.tool-card:hover .tool-delete { opacity: 1; }
+.tool-delete:hover { background: #FEE2E2; color: #EF4444; }
+
+.tools-topbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+.tool-categories {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.tool-category-btn {
+  padding: 8px 16px;
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-btn);
+  background: var(--card);
+  color: var(--text);
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 500;
+  transition: all 0.2s ease;
+}
+
+.tool-category-btn:hover {
+  border-color: var(--border-focus);
+  background: rgba(17, 24, 39, 0.02);
+}
+
+.tool-category-btn.active {
+  background: var(--accent);
+  color: white;
+  border-color: var(--accent);
+}
+
+.tool-favorite {
+  background: none;
+  border: none;
+  font-size: 18px;
+  cursor: pointer;
+  color: #D1D5DB;
+  transition: all 0.2s ease;
+  padding: 4px;
+  border-radius: 4px;
+}
+
+.tool-favorite:hover {
+  color: #FBBF24;
+  background: rgba(251, 191, 36, 0.1);
+}
+
+.tool-favorite.favorited {
+  color: #F59E0B;
+}
+
+.tool-tag {
+  font-size: 12px;
+  color: var(--text-secondary);
+  background: rgba(0, 0, 0, 0.04);
+  padding: 2px 8px;
+  border-radius: var(--radius-btn);
+  margin-top: 4px;
+  display: inline-block;
+}
+
+/* 按钮通用样式重构 (胶囊风格) */
+button {
+  padding: 10px 20px;
+  border: none;
+  border-radius: var(--radius-btn);
+  background: var(--accent);
+  color: white;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 14px;
+  letter-spacing: 0.01em;
+  transition: all 0.2s ease;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font);
+}
+
+button:hover {
+  background: var(--accent-hover);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(17, 24, 39, 0.15);
+}
+
+button:active { transform: translateY(0); }
+
+button.secondary {
+  background: transparent;
+  border: 1px solid var(--text);
+  color: var(--text);
+}
+
+button.secondary:hover {
+  background: rgba(0, 0, 0, 0.04);
+  box-shadow: none;
+}
+
+button.del {
+  background: transparent;
+  border: 1px solid var(--border-light);
+  color: var(--text-secondary);
+}
+button.del:hover {
+  background: #FEE2E2;
+  border-color: #FCA5A5;
+  color: #EF4444;
+  box-shadow: none;
+}
+
+button.copy {
+  background: #F3F4F6;
+  color: var(--text);
+  margin-right: 8px;
+}
+button.copy:hover {
+  background: #E5E7EB;
+  box-shadow: none;
+}
+
+/* AI 灵感生成按钮 (胶囊轮廓风格) */
+.ai-creative-btn {
+  padding: 10px 24px;
+  border: 1px solid var(--text);
+  background: var(--text);
+  color: white;
+  font-weight: 600;
+}
+.ai-creative-btn:hover {
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
+}
+
+/* 输入框通用样式 */
+input, textarea, select {
+  width: 100%;
+  padding: 12px 16px;
+  margin-bottom: 12px;
+  border-radius: var(--radius-input);
+  border: 1px solid var(--border-light);
+  background: #F9FAFB;
+  color: var(--text);
+  outline: none;
+  font-family: var(--font);
+  transition: all 0.2s ease;
+  font-size: 14px;
+}
+
+input:focus, textarea:focus, select:focus {
+  background: #FFFFFF;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--border-focus);
+}
+
+.tool-add { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.tool-add input { margin-bottom: 0; min-width: 180px; }
+
+.thumbnail, video {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border-radius: var(--radius-input);
+  background: #F3F4F6;
+  margin-bottom: 16px;
+}
+
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border-radius: var(--radius-btn);
+  font-size: 12px;
+  font-weight: 500;
+  margin-right: 6px;
+  color: var(--text);
+  background: #F3F4F6;
+  border: 1px solid var(--border-light);
+}
+
+.prompt {
+  background: #F9FAFB;
+  padding: 16px;
+  border-radius: var(--radius-input);
+  max-height: 80px;
+  overflow: hidden;
+  cursor: pointer;
+  border: 1px solid var(--border-light);
+  font-size: 14px;
+  margin-bottom: 16px;
+}
+.prompt.expanded { max-height: none; }
+
+/* 营销实验室 */
+.marketing-lab {
+  background: var(--card);
+  padding: 32px;
+}
+
+.marketing-lab label {
+  font-weight: 600;
+  font-size: 14px;
+  color: var(--text-secondary);
+  display: block;
+  margin-bottom: 8px;
+}
+
+.marketing-lab textarea {
+  min-height: 180px;
+  resize: vertical;
+}
+
+.marketing-lab button {
+  padding: 12px 24px;
+}
+
+/* 热点组件 */
+.hot-tabs {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin: 20px 0 16px;
+}
+
+.hot-tab {
+  padding: 8px 18px;
+  background: transparent;
+  color: var(--text-secondary);
+  border: 1px solid transparent;
+  font-weight: 500;
+}
+
+.hot-tab:hover { background: rgba(0,0,0,0.04); }
+
+.hot-tab.active {
+  background: var(--text);
+  color: white;
+  border-color: var(--text);
+}
+
+.hot-card {
+  display: none;
+  background: transparent;
+  padding: 0;
+  border: none;
+  box-shadow: none;
+  margin-top: 16px;
+}
+
+.hot-card.hot-card--active { display: block; }
+
+.hot-list { min-height: 220px; }
+
+.hot-list ul {
+  margin: 0; padding: 0; list-style: none; counter-reset: hot;
+  display: flex; flex-direction: column; gap: 8px;
+}
+
+.hot-list li {
+  counter-increment: hot;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+  border-radius: var(--radius-input);
+  background: var(--card);
+  border: 1px solid var(--border-light);
+  transition: all 0.2s ease;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.hot-list li::before {
+  content: counter(hot);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  font-weight: 700;
+  font-size: 12px;
+  color: white;
+  background: var(--text);
+}
+
+.hot-list li:nth-child(2)::before { background: #4B5563; }
+.hot-list li:nth-child(3)::before { background: #9CA3AF; }
+
+.hot-list li:hover {
+  background: #F9FAFB;
+  transform: translateX(4px);
+  border-color: rgba(0,0,0,0.1);
+}
+
+.hot-list li span:first-child { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.hot-action {
+  display: none;
+  font-size: 12px;
+  color: var(--text);
+  background: #F3F4F6;
+  padding: 4px 10px;
+  border-radius: var(--radius-btn);
+}
+
+.hot-list li:hover .hot-action { display: inline-block; }
+
+/* NAS 表格 */
+.nas-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.nas-table th, .nas-table td {
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--border-light);
+}
+.nas-table th { font-weight: 600; color: var(--text-secondary); }
+.nas-action button { padding: 6px 12px; font-size: 12px; }
+
+/* DeepSeek Chat 极简版 */
+.deepseek-chat {
+  position: fixed; bottom: 80px; right: 24px;
+  width: 360px; height: 500px;
+  background: var(--card);
+  border: 1px solid var(--border-light);
+  border-radius: 24px;
+  box-shadow: var(--shadow-lg);
+  display: none; flex-direction: column; overflow: hidden; z-index: 9999; resize: both;
+}
+
+.deepseek-chat header {
+  padding: 16px 20px;
+  font-weight: 600; font-size: 14px;
+  border-bottom: 1px solid var(--border-light);
+  display: flex; align-items: center; justify-content: space-between;
+  background: var(--card); color: var(--text); cursor: move; user-select: none;
+}
+
+.deepseek-chat header button {
+  background: rgba(0,0,0,0.04); border: none; border-radius: 50%;
+  color: var(--text); cursor: pointer; font-size: 14px; width: 28px; height: 28px;
+  display: flex; align-items: center; justify-content: center;
+}
+.deepseek-chat header button:hover { background: rgba(0,0,0,0.08); }
+
+.deepseek-chat .messages { flex: 1; padding: 16px; overflow-y: auto; display: flex; flex-direction: column; gap: 16px; }
+
+.deepseek-chat .message {
+  max-width: 85%; padding: 12px 16px; border-radius: 16px;
+  line-height: 1.5; font-size: 14px; word-break: break-word;
+}
+
+.deepseek-chat .message.user {
+  align-self: flex-end; background: var(--text); color: white; border-bottom-right-radius: 4px;
+}
+
+.deepseek-chat .message.ai {
+  align-self: flex-start; background: #F9FAFB; border: 1px solid var(--border-light); border-bottom-left-radius: 4px; color: var(--text);
+}
+
+.deepseek-chat .footer { display: flex; gap: 10px; padding: 16px; border-top: 1px solid var(--border-light); background: var(--card); }
+.deepseek-chat .footer input { margin-bottom: 0; border-radius: var(--radius-btn); }
+.deepseek-chat .footer button { border-radius: var(--radius-btn); padding: 10px 16px; }
+
+/* 聊天入口按钮 */
+.deepseek-open {
+  position: fixed; bottom: 24px; right: 24px;
+  width: 56px; height: 56px; border-radius: 50%;
+  background: var(--text); border: none; color: white;
+  box-shadow: 0 8px 24px rgba(17, 24, 39, 0.2);
+  cursor: pointer; display: flex; align-items: center; justify-content: center;
+  z-index: 9999; font-size: 24px; transition: all 0.3s ease;
+}
+.deepseek-open:hover { transform: scale(1.05); box-shadow: 0 12px 32px rgba(17, 24, 39, 0.3); }
+
+/* Loader 动画简约化 */
+.loader { display: flex; align-items: center; justify-content: center; height: 100px; }
+.loader::before {
+  content: ''; width: 32px; height: 32px; border-radius: 50%;
+  border: 3px solid rgba(0, 0, 0, 0.05); border-top-color: var(--text);
+  animation: spin 0.8s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* 拖拽上传样式 */
+.drag-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(255, 255, 255, 0.8);
+  border: 4px dashed var(--accent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 99999;
+  font-size: 24px;
+  font-weight: 600;
+  color: var(--text);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+
+.drag-overlay.active {
+  opacity: 1;
+  pointer-events: all;
+}
+
+.drag-active {
+  cursor: copy;
+}
+
+.tag-drop-target,
+.category-btn.drop-target {
+  transform: scale(1.1);
+  border-color: var(--accent) !important;
+  background: rgba(17, 24, 39, 0.05) !important;
+  box-shadow: 0 4px 12px rgba(17, 24, 39, 0.15);
+}
+
+/* 视频分组样式 */
+.video-group {
+  margin-bottom: 32px;
+  background: var(--card);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-card);
+  overflow: hidden;
+}
+
+.group-header {
+  padding: 16px 24px;
+  background: rgba(0, 0, 0, 0.02);
+  border-bottom: 1px solid var(--border-light);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.group-header h3 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.group-content {
+  padding: 24px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: var(--gap);
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0.3s ease;
+}
+
+.group-content--expanded {
+  max-height: 1000px;
+}
+
+/* 视频操作按钮 */
+.card button.secondary {
+  margin-right: 8px;
+  margin-top: 8px;
+}
+
+.card button.del {
+  margin-top: 8px;
+}
+
+/* Toast 通知样式 */
+.toast {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  background: var(--text);
+  color: white;
+  padding: 16px 24px;
+  border-radius: var(--radius-btn);
+  box-shadow: var(--shadow-lg);
+  z-index: 999999;
+  animation: slideIn 0.3s ease-out;
+}
+
+@keyframes slideIn {
+  from { transform: translateX(100%); opacity: 0; }
+  to { transform: translateX(0); opacity: 1; }
+}
+
+/* 重置部分原生默认样式 */
+a { color: inherit; text-decoration: none; }
+</style>
+
+</head>
+
+<body>
+
+<header>Aura 画布</header>
+
+<div class="layout">
+
+<div class="sidebar">
+  <h3>工作台</h3>
+  <a href="#tools" title="AI工具">🛠️</a> 
+  <a href="#hot" title="热点趋势">📈</a> 
+  <a href="#prompt" title="Prompt库">✍️</a> 
+  <a href="#video" title="视频素材">🎬</a> 
+  <a href="#image" title="图片素材">🖼️</a> 
+  <a href="#nas" title="NAS素材">📂</a>
+</div>
+
+<div class="content">
+
+<div class="search-container">
+  <input id="globalSearch" class="search" placeholder="搜索工作区...">
+</div>
+
+<div id="hot" class="section">
+  <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px;">
+    <h2>热门洞察</h2>
+    <button id="hotCreativeBtn" class="ai-creative-btn" onclick="generateCreativeFromHot()">生成 AI 策略</button>
+  </div>
+
+  <div class="hot-tabs" role="tablist">
+    <button class="hot-tab active" data-tab="weibo">微博</button>
+    <button class="hot-tab" data-tab="bili">B站</button>
+    <button class="hot-tab" data-tab="zhihu">知乎</button>
+    <button class="hot-tab" data-tab="tiktok">抖音</button>
+    <button class="hot-tab" data-tab="global">头条</button>
+    <button class="hot-tab" data-tab="tiktok_global">TikTok</button>
+    <button class="hot-tab" data-tab="twitter">Twitter</button>
+    <button class="hot-tab" data-tab="instagram">Instagram</button>
+    <button class="hot-tab" data-tab="youtube">YouTube</button>
+  </div>
+
+  <div class="hot-grid">
+    <div class="hot-card hot-card--active" data-tab="weibo"><div class="hot-list" id="weiboHot"></div></div>
+    <div class="hot-card" data-tab="bili"><div class="hot-list" id="biliHot"></div></div>
+    <div class="hot-card" data-tab="zhihu"><div class="hot-list" id="zhihuHot"></div></div>
+    <div class="hot-card" data-tab="tiktok"><div class="hot-list" id="tiktokHot"></div></div>
+    <div class="hot-card" data-tab="global"><div class="hot-list" id="globalHot"></div></div>
+    <div class="hot-card" data-tab="tiktok_global"><div class="hot-list" id="tiktok_globalHot"></div></div>
+    <div class="hot-card" data-tab="twitter"><div class="hot-list" id="twitterHot"></div></div>
+    <div class="hot-card" data-tab="instagram"><div class="hot-list" id="instagramHot"></div></div>
+    <div class="hot-card" data-tab="youtube"><div class="hot-list" id="youtubeHot"></div></div>
+  </div>
+</div>
+
+<div id="tools" class="section">
+  <h2>AI 工具箱</h2>
+  <div class="tools-topbar">
+    <div class="tool-search">
+      <input id="toolSearch" placeholder="搜索工具..." />
+    </div>
+    <div class="tool-add">
+      <input id="toolName" placeholder="名称" />
+      <input id="toolUrl" placeholder="链接" />
+      <input id="toolCategory" placeholder="分类标签" />
+      <button id="addToolBtn">添加工具</button>
+    </div>
+  </div>
+  <div class="tool-categories"></div>
+  <div id="toolGrid" class="grid"></div>
+</div>
+
+<div id="marketingLab" class="section">
+  <h2>营销实验室</h2>
+  <div class="card marketing-lab">
+    <div style="display:flex;flex-wrap:wrap;gap:24px;">
+      <div style="flex:1;min-width:260px;">
+        <label>原文</label>
+        <textarea id="originText" placeholder="粘贴脚本或文案..."></textarea>
+      </div>
+      <div style="flex:1;min-width:260px;">
+        <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+          <div style="flex:1;min-width:160px;">
+            <label>目标语言</label>
+            <select id="targetLang">
+              <option value="id">Indonesian (ID)</option>
+              <option value="tl">Tagalog (PH)</option>
+              <option value="en" selected>English (EN)</option>
+            </select>
+          </div>
+          <button id="marketingTranslateBtn" onclick="translateAction()" style="flex:1;min-width:140px;margin-top:20px;">翻译</button>
+        </div>
+        <label style="margin:20px 0 8px;">AI 优化结果</label>
+        <textarea id="translatedOutput" placeholder="结果将显示在这里..."></textarea>
+        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-top:12px;">
+          <div style="color:var(--text-secondary);font-size:13px;">Characters: <span id="marketingCharCount">0</span></div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <button id="marketingTrimBtn" onclick="aiRefine('shorten')" class="secondary">精简</button>
+            <button id="marketingBoostBtn" onclick="aiRefine('clean')" class="secondary">强化开头</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="prompt" class="section">
+  <h2>提示库</h2>
+  <textarea id="promptText" placeholder="输入提示内容..."></textarea>
+  <div style="display:flex; gap:12px; margin-bottom:16px;">
+    <input type="file" id="promptImage" style="flex:1; margin-bottom:0;">
+    <input id="promptCat" placeholder="分类标签" style="flex:1; margin-bottom:0;">
+    <button onclick="savePrompt()">保存提示</button>
+  </div>
+  <div id="promptGrid" class="grid"></div>
+</div>
+
+<div id="video" class="section">
+  <h2>视频素材</h2>
+  <div style="display:flex; gap:12px; margin-bottom:16px; flex-wrap:wrap;">
+    <input type="file" id="videoUpload" accept="video/*" style="flex:1; margin-bottom:0;">
+    <input id="videoCat" placeholder="分类标签" style="flex:1; margin-bottom:0;">
+    <button onclick="uploadVideo()">上传</button>
+    <button id="videoDisplayModeToggle" onclick="toggleVideoDisplayMode()" class="secondary">按标签分组</button>
+  </div>
+  <div id="videoGrid" class="grid"></div>
+</div>
+
+<div id="image" class="section">
+  <h2>图片素材</h2>
+  <div style="display:flex; gap:12px; margin-bottom:16px;">
+    <input type="file" id="imageUpload" style="flex:1; margin-bottom:0;">
+    <button onclick="uploadImage()">上传</button>
+  </div>
+  <div id="imageGrid" class="grid"></div>
+</div>
+
+<div id="nas" class="section">
+  <h2>NAS 存储</h2>
+  <div style="display:flex; gap:12px; margin-bottom:16px; flex-wrap:wrap;">
+    <input id="nasUrl" placeholder="NAS 地址（例如 http://192.168.1.5:5000）" style="flex:2; margin-bottom:0;">
+    <input id="nasUser" placeholder="用户名" style="flex:1; margin-bottom:0;">
+    <input id="nasPass" type="password" placeholder="密码" style="flex:1; margin-bottom:0;">
+    <button onclick="openNAS()">连接</button>
+  </div>
+  <div id="nasFiles" class="card"></div>
+</div>
+
+</div>
+</div>
+
+<script>
+// === AI 视频分析功能注入 ===
+(function () {
+  // 等待页面加载完成
+  function onReady(fn) {
+    if (document.readyState === 'complete' || document.readyState === 'interactive') {
+      setTimeout(fn, 0);
+    } else {
+      document.addEventListener('DOMContentLoaded', fn);
+    }
+  }
+
+  onReady(function () {
+    // 定位上传按钮和视频上传 input
+    var videoDiv = document.getElementById('video');
+    if (!videoDiv) return;
+
+    var uploadBtn = videoDiv.querySelector('button[onclick="uploadVideo()"]');
+    var videoInput = document.getElementById('videoUpload');
+    if (!uploadBtn || !videoInput) return;
+
+    // 创建“AI分析内容结构”按钮
+    var aiBtn = document.createElement('button');
+    aiBtn.textContent = 'AI 视觉分析';
+    aiBtn.className = 'secondary';
+    aiBtn.style.marginLeft = '12px';
+    uploadBtn.parentNode.insertBefore(aiBtn, uploadBtn.nextSibling);
+
+    // 创建结果展示 div
+    var resultDiv = document.createElement('div');
+    resultDiv.style.background = '#F9FAFB';
+    resultDiv.style.color = 'var(--text)';
+    resultDiv.style.borderRadius = '12px';
+    resultDiv.style.padding = '16px';
+    resultDiv.style.marginTop = '16px';
+    resultDiv.style.display = 'none';
+    resultDiv.style.border = '1px solid var(--border-light)';
+    resultDiv.style.whiteSpace = 'pre-wrap';
+    resultDiv.style.fontSize = '14px';
+    aiBtn.parentNode.insertBefore(resultDiv, aiBtn.nextSibling);
+
+    // AI分析按钮点击事件
+    aiBtn.addEventListener('click', async function () {
+      if (!videoInput.files || videoInput.files.length === 0) {
+        alert('请先选择一个视频文件！');
+        return;
+      }
+      const file = videoInput.files[0];
+      if (file.size > 20 * 1024 * 1024) {
+        alert('视频文件过大，请选择小于 20MB 的文件。');
+        return;
+      }
+      let apiKey = localStorage.getItem('BAILIAN_API_KEY');
+      if (!apiKey) {
+        apiKey = prompt('请输入阿里云百炼 API Key：');
+        if (!apiKey) return;
+        localStorage.setItem('BAILIAN_API_KEY', apiKey);
+      }
+      resultDiv.style.display = 'block';
+      resultDiv.innerHTML = '<div class="loader"></div><div style="text-align:center;color:var(--text-secondary);margin-top:10px;">正在分析画面...</div>';
+      try {
+        const extractFrames = async (file, count = 4) => {
+          const url = URL.createObjectURL(file);
+          try {
+            const videoEl = document.createElement('video');
+            videoEl.crossOrigin = 'anonymous';
+            videoEl.src = url;
+            await new Promise((resolve, reject) => {
+              videoEl.onloadedmetadata = resolve;
+              videoEl.onerror = reject;
+            });
+            const duration = Math.max(0.1, videoEl.duration || 0.1);
+            const canvas = document.createElement('canvas');
+            canvas.width = videoEl.videoWidth || 640;
+            canvas.height = videoEl.videoHeight || 360;
+            const ctx = canvas.getContext('2d');
+            const times = Array.from({ length: count }, (_, i) => (duration * (i + 1)) / (count + 1));
+            const frames = [];
+            for (const t of times) {
+              await new Promise((resolve) => {
+                const onSeeked = () => { videoEl.removeEventListener('seeked', onSeeked); resolve(); };
+                videoEl.addEventListener('seeked', onSeeked);
+                videoEl.currentTime = Math.min(t, duration);
+              });
+              ctx.drawImage(videoEl, 0, 0, canvas.width, canvas.height);
+              const dataUrl = canvas.toDataURL('image/jpeg', 0.8);
+              const base64Only = dataUrl.includes(',') ? dataUrl.split(',')[1] : '';
+              frames.push('data:image/jpeg;base64,' + base64Only);
+            }
+            return frames;
+          } finally { URL.revokeObjectURL(url); }
+        };
+        const frames = await extractFrames(file, 4);
+        if (!frames || frames.length < 4) throw new Error('视频帧提取失败，请检查视频格式');
+        const apiUrl = 'https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions';
+        
+        // First analysis: Video structure analysis
+        resultDiv.innerHTML = '<div class="loader"></div><div style="text-align:center;color:var(--text-secondary);margin-top:10px;">正在分析视频结构...</div>';
+        const analysisPayload = {
+          model: 'qwen-vl-max',
+          messages: [{ role: 'user', content: [
+            { type: 'text', text: '请分析以下视频画面的关键帧，并给出结构化总结，包括视频内容、场景、动作、风格等信息。' },
+            { type: 'image_url', image_url: { url: frames[0] } },
+            { type: 'image_url', image_url: { url: frames[1] } },
+            { type: 'image_url', image_url: { url: frames[2] } },
+            { type: 'image_url', image_url: { url: frames[3] } }
+          ]}]
+        };
+        const analysisResponse = await fetch(apiUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${apiKey}` },
+          body: JSON.stringify(analysisPayload)
+        });
+        if (!analysisResponse.ok) {
+          let errorData = await analysisResponse.json().catch(()=>({ message: '无法解析错误体' }));
+          throw new Error(`API 请求失败 ${analysisResponse.status}: ${errorData.error?.message || errorData.message || JSON.stringify(errorData)}`);
+        }
+        const analysisData = await analysisResponse.json();
+        let analysisText = analysisData.choices?.[0]?.message?.content || analysisData.choices?.[0]?.text || analysisData.response || '未能解析 AI 返回内容';
+        
+        // Second analysis: Generate Sora prompt
+        resultDiv.innerHTML = '<div class="loader"></div><div style="text-align:center;color:var(--text-secondary);margin-top:10px;">正在生成 Sora 提示词...</div>';
+        const soraPayload = {
+          model: 'qwen-vl-max',
+          messages: [{ role: 'user', content: [
+            { type: 'text', text: '基于以下视频分析结果，生成一个详细的 Sora 提示词，用于创建类似风格和内容的视频。提示词应包括场景描述、动作、风格、相机角度等详细信息。' },
+            { type: 'text', text: `视频分析结果：\n${analysisText}` }
+          ]}]
+        };
+        const soraResponse = await fetch(apiUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${apiKey}` },
+          body: JSON.stringify(soraPayload)
+        });
+        if (!soraResponse.ok) {
+          let errorData = await soraResponse.json().catch(()=>({ message: '无法解析错误体' }));
+          throw new Error(`API 请求失败 ${soraResponse.status}: ${errorData.error?.message || errorData.message || JSON.stringify(errorData)}`);
+        }
+        const soraData = await soraResponse.json();
+        let soraText = soraData.choices?.[0]?.message?.content || soraData.choices?.[0]?.text || soraData.response || '未能生成 Sora 提示词';
+        
+        // Display both analysis and Sora prompt
+        resultDiv.innerHTML = `
+          <div style="margin-bottom: 24px;">
+            <h4 style="margin-top: 0; margin-bottom: 12px; font-size: 16px;">视频结构分析</h4>
+            <div style="background: #F9FAFB; padding: 16px; border-radius: 12px; border: 1px solid var(--border-light);">
+              ${analysisText.replace(/\n/g, '<br>')}
+            </div>
+          </div>
+          <div>
+            <h4 style="margin-top: 0; margin-bottom: 12px; font-size: 16px;">Sora 提示词</h4>
+            <div style="background: #F3F4F6; padding: 16px; border-radius: 12px; border: 1px solid var(--border-light);">
+              ${soraText.replace(/\n/g, '<br>')}
+            </div>
+            <button onclick="copySoraPrompt('${encodeURIComponent(soraText)}', this)" class="copy" style="margin-top: 12px;">复制提示词</button>
+          </div>
+        `;
+      } catch (err) {
+        resultDiv.innerHTML = '❌ 分析失败：' + (err.message || err) + '<br>请检查网络、API Key 或稍后重试。';
+      }
+    });
+  });
+})();
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+// 1. 初始化 Supabase 客户端 (使用你提供的真实 URL 和 Key)
+const supabaseUrl = 'https://dsdwoadricblbzfwnjam.supabase.co';
+const supabaseKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRzZHdvYWRyaWNibGJ6ZnduamFtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzM5ODQxMzAsImV4cCI6MjA4OTU2MDEzMH0.33QVyJ41aPCDrY3iWGwqDSeQP63dWJwXauE-HI2nOtA';
+const supabaseClient = window.supabase.createClient(supabaseUrl, supabaseKey);
+
+window.addEventListener('DOMContentLoaded', async () => {
+  // 1. 初次加载所有数据
+  await renderTools();
+  await renderPrompts();
+  await renderVideos();
+  await renderImages();
+
+  // 2. 开启全站实时同步监听
+  // 监听工具箱
+  supabaseClient.channel('public:tools')
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'tools' }, () => {
+      renderTools(document.getElementById('toolSearch')?.value);
+    }).subscribe();
+
+  // 监听提示词
+  supabaseClient.channel('public:prompts')
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'prompts' }, () => {
+      renderPrompts();
+    }).subscribe();
+
+  // 监听视频
+  supabaseClient.channel('public:videos')
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'videos' }, () => {
+      renderVideos();
+    }).subscribe();
+
+  // 监听图片
+  supabaseClient.channel('public:images')
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'images' }, () => {
+      renderImages();
+    }).subscribe();
+});
+
+const defaultTools=[
+  {name:"ChatGPT",url:"https://chatgpt.com",category:"对话",isFavorite:false},
+  {name:"Claude",url:"https://claude.ai",category:"对话",isFavorite:false},
+  {name:"Midjourney",url:"https://midjourney.com",category:"绘图",isFavorite:false}
+]
+
+// 通用的云端文件上传函数
+async function uploadFileToSupabase(file, folderName) {
+  if (!file) return null;
+  const fileExt = file.name.split('.').pop();
+  const fileName = `${folderName}/${Date.now()}_${Math.random().toString(36).substring(2)}.${fileExt}`;
+  const { data, error } = await supabaseClient.storage.from('media').upload(fileName, file);
+  if (error) throw error;
+  const { data: publicUrlData } = supabaseClient.storage.from('media').getPublicUrl(fileName);
+  return publicUrlData.publicUrl;
+}
+
+// 全局变量：当前选中的分类
+let currentToolCategory = 'All';
+
+async function renderTools(filter) {
+  // 从 Supabase 拉取数据
+  let { data: toolsData, error } = await supabaseClient
+    .from('tools')
+    .select('*')
+    .order('id', { ascending: false });
+    
+  if (error) { console.error('读取工具失败:', error); return; }
+
+  let tools = [...defaultTools, ...(toolsData || [])];
+  
+  // 1. 应用搜索过滤
+  if (filter) {
+    const key = filter.toLowerCase();
+    tools = tools.filter(t => (t.name || "").toLowerCase().includes(key) || (t.url || "").toLowerCase().includes(key));
+  }
+  
+  // 2. 应用分类过滤
+  if (currentToolCategory === 'Favorites') {
+    tools = tools.filter(t => t.isFavorite === true);
+  } else if (currentToolCategory !== 'All') {
+    tools = tools.filter(t => t.category === currentToolCategory);
+  }
+  
+  // 3. 提取唯一分类列表
+  const categories = [...new Set(tools.map(t => t.category))].filter(Boolean);
+  
+  // 4. 渲染分类导航栏
+  const categoryContainer = document.querySelector('.tool-categories');
+  if (categoryContainer) {
+    categoryContainer.innerHTML = `
+      <button class="tool-category-btn ${currentToolCategory === 'All' ? 'active' : ''}" onclick="setToolCategory('All')">全部</button>
+      <button class="tool-category-btn ${currentToolCategory === 'Favorites' ? 'active' : ''}" onclick="setToolCategory('Favorites')">已收藏 ⭐</button>
+      ${categories.map(category => `
+        <button class="tool-category-btn ${currentToolCategory === category ? 'active' : ''}" onclick="setToolCategory('${category}')">${category}</button>
+      `).join('')}
+    `;
+  }
+  
+  // 5. 渲染工具卡片
+  document.getElementById('toolGrid').innerHTML = tools.map(t => {
+    const domain = (t.url || "").replace(/https?:\/\//, '').split('/')[0];
+    const favicon = domain ? `https://www.google.com/s2/favicons?domain=${encodeURIComponent(domain)}&sz=64` : '';
+    return `
+      <div class="card tool-card" onclick="window.open('${t.url}', '_blank')">
+        <div class="tool-body">
+          <img class="tool-icon" src="${favicon}" alt="icon" onerror="this.src='https://api.dicebear.com/7.x/identicon/svg?seed=default'" />
+          <div class="tool-text">
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <div class="tool-name">${t.name}</div>
+              <button class="tool-favorite ${t.isFavorite ? 'favorited' : ''}" onclick="event.stopPropagation(); toggleFavoriteTool(${t.id || 'null'}, ${t.isFavorite})">⭐</button>
+            </div>
+            <div class="tool-url">${t.url}</div>
+            <div class="tool-tag">${t.category || '未分类'}</div>
+          </div>
+        </div>
+        ${t.id ? `<button class="tool-delete" onclick="event.stopPropagation(); deleteTool(${t.id});">✕</button>` : ''}
+      </div>`
+  }).join("");
+}
+
+async function deleteTool(id) {
+  const { error } = await supabaseClient
+    .from('tools')
+    .delete()
+    .eq('id', id);
+    
+  if (error) alert('删除失败: ' + error.message);
+  // 同理，删除后 realtime 会自动刷新页面
+}
+
+// 设置当前工具分类
+async function setToolCategory(category){
+  currentToolCategory = category;
+  await renderTools(document.getElementById('toolSearch')?.value);
+}
+
+async function toggleFavoriteTool(id, currentStatus) {
+  if (!id) return; // 默认工具不处理
+  
+  const { error } = await supabaseClient
+    .from('tools')
+    .update({ isFavorite: !currentStatus })
+    .eq('id', id);
+    
+  if (error) alert('收藏状态修改失败');
+}
+
+async function addTool() {
+  let name = document.getElementById('toolName').value.trim();
+  let url = document.getElementById('toolUrl').value.trim();
+  let category = document.getElementById('toolCategory').value.trim() || '未分类';
+  if(!name || !url) return alert('请填写名称和链接');
+  
+  // 添加 http 前缀容错
+  if (!url.startsWith('http')) { url = 'https://' + url; }
+
+  // 写入 Supabase
+  const { error } = await supabaseClient
+    .from('tools')
+    .insert([{ id: Date.now(), name, url, category, isFavorite: false }]);
+
+  if (error) { alert('添加失败: ' + error.message); return; }
+
+  document.getElementById('toolName').value = '';
+  document.getElementById('toolUrl').value = '';
+  document.getElementById('toolCategory').value = '';
+  // 注意：不需要手动调用 renderTools()，因为上面的 realtime 监听会自动刷新！
+}
+
+async function savePrompt() {
+  let text = document.getElementById('promptText').value.trim();
+  let imgFile = document.getElementById('promptImage').files[0];
+  let cat = document.getElementById('promptCat').value.trim() || '未分类';
+  if (!text) return alert('请输入提示内容');
+  
+  document.getElementById('promptText').value = '正在上传到云端，请稍候...';
+  try {
+    let img_url = null;
+    if (imgFile) img_url = await uploadFileToSupabase(imgFile, 'prompts');
+    const { error } = await supabaseClient.from('prompts').insert([{ id: Date.now(), text, img_url, cat }]);
+    if (error) throw error;
+    document.getElementById('promptText').value = '';
+    document.getElementById('promptImage').value = '';
+    document.getElementById('promptCat').value = '';
+    renderPrompts();
+  } catch (error) {
+    alert('保存失败: ' + error.message);
+    document.getElementById('promptText').value = text;
+  }
+}
+
+async function renderPrompts(filter) {
+  let { data: items, error } = await supabaseClient.from('prompts').select('*').order('id', { ascending: false });
+  if (error) return;
+  if (filter) {
+    const key = filter.toLowerCase();
+    items = items.filter(p => (p.text||"").toLowerCase().includes(key) || (p.cat||"").toLowerCase().includes(key));
+  }
+  document.getElementById('promptGrid').innerHTML = items.map(p => `
+    <div class="card">
+      ${p.img_url ? `<img src="${p.img_url}" class="thumbnail">` : ''}
+      <div class="prompt" onclick="this.classList.toggle('expanded')">${p.text}</div>
+      <span class="tag">${p.cat || '未分类'}</span>
+      <div style="margin-top:12px;">
+        <button onclick="copyPromptText('${encodeURIComponent(p.text||'')}', this)" class="copy">复制</button>
+        <button onclick="deletePrompt(${p.id})" class="del">删除</button>
+      </div>
+    </div>`
+  ).join("");
+}
+
+async function deletePrompt(id) {
+  await supabaseClient.from('prompts').delete().eq('id', id);
+  renderPrompts();
+}
+
+function copyPromptText(encodedText, btn){
+  try {
+    const text = decodeURIComponent(encodedText || '');
+    navigator.clipboard.writeText(text).then(() => {
+      if (btn) {
+        const original = btn.innerText;
+        btn.innerText = '已复制';
+        setTimeout(() => { btn.innerText = original; }, 2000);
+      }
+    });
+  } catch (err) { alert('复制内容解析失败'); }
+}
+
+function copySoraPrompt(encodedText, btn){
+  try {
+    const text = decodeURIComponent(encodedText || '');
+    navigator.clipboard.writeText(text).then(() => {
+      if (btn) {
+        const original = btn.innerText;
+        btn.innerText = '已复制';
+        setTimeout(() => { btn.innerText = original; }, 2000);
+      }
+    });
+  } catch (err) { alert('复制提示词失败'); }
+}
+
+// 视频显示模式：'list' 或 'group'
+let videoDisplayMode = 'list';
+
+async function uploadVideo(dragFile = null, dragCat = null) {
+  let file = dragFile || document.getElementById('videoUpload').files[0];
+  let cat = dragCat || document.getElementById('videoCat').value.trim() || '未分类';
+  if (!file) return alert('请先选择视频文件');
+  if (typeof showToast === 'function') showToast(`正在上传视频到云端，请稍候...`);
+  try {
+    let file_url = await uploadFileToSupabase(file, 'videos');
+    const { error } = await supabaseClient.from('videos').insert([{ id: Date.now(), file_url, cat }]);
+    if (error) throw error;
+    if (!dragFile) {
+      document.getElementById('videoUpload').value = '';
+      document.getElementById('videoCat').value = '';
+    }
+    if (typeof showToast === 'function') showToast(`视频上传成功！`);
+    renderVideos();
+  } catch (error) { alert('上传视频失败: ' + error.message); }
+}
+
+async function renderVideos(filter) {
+  let { data: items, error } = await supabaseClient.from('videos').select('*').order('id', { ascending: false });
+  if (error) return;
+  if (filter && typeof filter === 'string') items = items.filter(v => (v.cat || "").toLowerCase().includes(filter.toLowerCase()));
+  
+  const renderCard = (v) => `
+    <div class="card">
+      <video src="${v.file_url}" controls preload="metadata"></video>
+      <span class="tag">${v.cat || '未分类'}</span>
+      <button onclick="editVideoTag(${v.id}, '${v.cat || ''}')" class="secondary">修改标签</button>
+      <button onclick="deleteVideo(${v.id})" class="del">删除</button>
+    </div>`;
+
+  if (videoDisplayMode === 'group') {
+    const groupedVideos = items.reduce((groups, video) => {
+      const category = video.cat || '未分类';
+      if (!groups[category]) groups[category] = [];
+      groups[category].push(video);
+      return groups;
+    }, {});
+    let html = '';
+    Object.entries(groupedVideos).forEach(([category, videos]) => {
+      html += `
+        <div class="video-group">
+          <div class="group-header">
+            <h3>${category} (${videos.length})</h3>
+            <button onclick="expandGroup('${category}')" class="secondary">展开/收起</button>
+          </div>
+          <div class="group-content" id="group-${category}">
+            ${videos.map(renderCard).join("")}
+          </div>
+        </div>
+      `;
+    });
+    document.getElementById('videoGrid').innerHTML = html;
+  } else {
+    document.getElementById('videoGrid').innerHTML = items.map(renderCard).join("");
+  }
+}
+
+// 展开/收起分组
+function expandGroup(category) {
+  const groupContent = document.getElementById(`group-${category}`);
+  if (groupContent) {
+    groupContent.classList.toggle('group-content--expanded');
+  }
+}
+
+// 修改视频标签
+async function editVideoTag(id, currentTag) {
+  const newTag = prompt('请输入新的标签：', currentTag);
+  if (newTag !== null) {
+    const { error } = await supabaseClient.from('videos').update({ cat: newTag.trim() || '未分类' }).eq('id', id);
+    if (error) alert('修改标签失败: ' + error.message);
+    renderVideos();
+  }
+}
+
+// 切换视频显示模式
+function toggleVideoDisplayMode() {
+  videoDisplayMode = videoDisplayMode === 'list' ? 'group' : 'list';
+  const modeToggle = document.getElementById('videoDisplayModeToggle');
+  if (modeToggle) {
+    modeToggle.textContent = videoDisplayMode === 'list' ? '按标签分组' : '列表显示';
+  }
+  renderVideos();
+}
+
+async function deleteVideo(id) {
+  const { error } = await supabaseClient.from('videos').delete().eq('id', id);
+  if (error) alert('删除失败: ' + error.message);
+  renderVideos();
+}
+
+async function uploadImage() {
+  let file = document.getElementById('imageUpload').files[0];
+  if (!file) return alert('请先选择图片');
+  try {
+    let file_url = await uploadFileToSupabase(file, 'images');
+    const { error } = await supabaseClient.from('images').insert([{ id: Date.now(), file_url }]);
+    if (error) throw error;
+    document.getElementById('imageUpload').value = '';
+    renderImages();
+  } catch (error) { alert('上传失败: ' + error.message); }
+}
+
+async function renderImages() {
+  let { data: items, error } = await supabaseClient.from('images').select('*').order('id', { ascending: false });
+  if (error) return;
+  document.getElementById('imageGrid').innerHTML = items.map(i =>
+    `<div class="card">
+      <img src="${i.file_url}" class="thumbnail">
+      <button onclick="deleteImage(${i.id})" class="del" style="margin-top:8px; width:100%;">删除图片</button>
+    </div>`
+  ).join("");
+}
+
+async function deleteImage(id) {
+  await supabaseClient.from('images').delete().eq('id', id);
+  renderImages();
+}
+
+async function openNAS(){
+  const url = document.getElementById('nasUrl').value.trim()
+  const user = document.getElementById('nasUser').value.trim()
+  const pass = document.getElementById('nasPass').value.trim()
+  const nasFiles = document.getElementById('nasFiles')
+  if(!url || !user || !pass || !nasFiles) return alert('请填写完整信息')
+  nasFiles.innerHTML = '<div style="color:var(--text-secondary);padding:20px;">正在加载 NAS...</div>'
+  try{
+    const res = await fetch('/nas/list', { 
+      method:'POST', 
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({url, username:user, password:pass})
+    }).catch(()=>null);
+    if (!res || !res.ok) { nasFiles.innerHTML='<div style="padding:20px;">NAS 代理错误。请先连接代理脚本。</div>'; return; }
+    const json = await res.json();
+    if(json.code !== 0) { nasFiles.innerHTML='<div style="padding:20px;">NAS 错误：'+json.msg+'</div>'; return; }
+    
+    let html = '<table class="nas-table"><thead><tr><th>Name</th><th>Size</th><th>Action</th></tr></thead><tbody>';
+    (json.files||[]).forEach(f => {
+      html += `<tr><td>${f.type==='directory'?'📁':'📄'} ${f.basename}</td><td>${f.size||'-'}</td><td>${f.type!=='directory'?`<button onclick="alert('Demo download')">Download</button>`:''}</td></tr>`;
+    })
+    html += '</tbody></table>'
+    nasFiles.innerHTML = html;
+  }catch(e){
+    nasFiles.innerHTML = '<div style="padding:20px;">异常：'+e+'</div>'
+  }
+}
+
+// 保持现有的 Hot Tabs 和 DeepSeek API 交互代码不变
+// 以下皆为核心逻辑代码的复用
+const hotTabs = [
+  { key: 'weibo', api: 'https://60s.viki.moe/v2/weibo', search: q => `https://s.weibo.com/weibo?q=${encodeURIComponent(q)}` },
+  { key: 'tiktok', api: 'https://60s.viki.moe/v2/douyin', search: q => `https://www.tiktok.com/search?q=${encodeURIComponent(q)}` },
+  { key: 'bili', api: 'https://60s.viki.moe/v2/bili', search: q => `https://search.bilibili.com/all?keyword=${encodeURIComponent(q)}` },
+  { key: 'zhihu', api: 'https://60s.viki.moe/v2/zhihu', search: q => `https://www.zhihu.com/search?q=${encodeURIComponent(q)}` },
+  { key: 'global', api: 'https://60s.viki.moe/v2/toutiao', search: q => `https://www.google.com/search?q=${encodeURIComponent(q)}` },
+  { key: 'tiktok_global', platform: 'tiktok', search: q => `https://www.tiktok.com/search?q=${encodeURIComponent(q)}` },
+  { key: 'twitter', platform: 'x', search: q => `https://twitter.com/search?q=${encodeURIComponent(q)}` },
+  { key: 'instagram', platform: 'instagram', search: q => `https://www.instagram.com/explore/tags/${encodeURIComponent(q)}` },
+  { key: 'youtube', platform: 'youtube', search: q => `https://www.youtube.com/results?search_query=${encodeURIComponent(q)}` }
+];
+
+// Mock data for overseas platforms
+const mockData = {
+  tiktok_global: [
+    { title: 'TikTok Dance Challenge 2026' },
+    { title: 'Global Food Trends' },
+    { title: 'Travel Destinations 2026' },
+    { title: 'Tech Gadgets Review' },
+    { title: 'Fitness Hacks' },
+    { title: 'Sustainable Living' },
+    { title: 'Celebrity News' },
+    { title: 'Home Decor Ideas' },
+    { title: 'DIY Projects' },
+    { title: 'Pet Care Tips' }
+  ],
+  twitter: [
+    { title: 'Breaking News: Tech Giant Announces New Product' },
+    { title: 'Sports Team Wins Championship' },
+    { title: 'Celebrity Interview Goes Viral' },
+    { title: 'New Study Shows Health Benefits' },
+    { title: 'Tech Innovations 2026' },
+    { title: 'Climate Change Summit' },
+    { title: 'Movie Release Date Announced' },
+    { title: 'Gaming Industry News' },
+    { title: 'Political Developments' },
+    { title: 'Space Exploration Update' }
+  ],
+  instagram: [
+    { title: 'Photography Tips for Beginners' },
+    { title: 'Food Art Creations' },
+    { title: 'Travel Vibes Around the World' },
+    { title: 'Fashion Week 2026' },
+    { title: 'Home Decor Inspiration' },
+    { title: 'Fitness Transformation' },
+    { title: 'Makeup Tutorials' },
+    { title: 'Art and Design' },
+    { title: 'Wedding Ideas' },
+    { title: 'Plant Parenting' }
+  ],
+  youtube: [
+    { title: 'Viral Shorts Compilation' },
+    { title: 'Gaming Lets Plays 2026' },
+    { title: 'Tech Unboxing and Reviews' },
+    { title: 'Travel Vlog 2026' },
+    { title: 'Workout Guide for Beginners' },
+    { title: 'Cooking Tutorials' },
+    { title: 'Science Experiments' },
+    { title: 'History Documentaries' },
+    { title: 'Music Covers' },
+    { title: 'Productivity Tips' }
+  ]
+};
+
+function setActiveHotTab(tabKey) {
+  document.querySelectorAll('.hot-tab').forEach(btn => btn.classList.toggle('active', btn.dataset.tab === tabKey));
+  document.querySelectorAll('.hot-card').forEach(card => card.classList.toggle('hot-card--active', card.dataset.tab === tabKey));
+  const tabInfo = hotTabs.find(t => t.key === tabKey);
+  const container = document.getElementById(`${tabKey}Hot`);
+  if (!container || container.innerHTML.includes('li')) return; // already loaded
+  
+  container.innerHTML = '加载中...';
+  
+  if (tabInfo.platform) {
+    // Use SociaVault API with CORS proxy
+    const apiKey = localStorage.getItem('SOCIAVAULT_API_KEY');
+    
+    // Try API with CORS proxy
+    const apiUrl = `https://cors-anywhere.herokuapp.com/https://api.sociavault.com/v1/trends/${tabInfo.platform}`;
+    fetch(apiUrl, {
+      headers: {
+        'Authorization': `Bearer ${apiKey}`,
+        'Content-Type': 'application/json'
+      }
+    })
+    .then(res => {
+      if (res.status === 403) {
+        // CORS proxy requires activation
+        container.innerHTML = `<div style="padding: 20px; text-align: center; color: #ef4444;">加载失败：需要激活 CORS 代理<br><a href="https://cors-anywhere.herokuapp.com/corsdemo" target="_blank" style="color: var(--text); text-decoration: underline;">点击这里激活代理</a></div>`;
+        throw new Error('CORS proxy requires activation');
+      }
+      if (!res.ok) {
+        throw new Error(`HTTP ${res.status}: ${res.statusText}`);
+      }
+      return res.json();
+    })
+    .then(json => {
+      if (json.error) {
+        throw new Error(json.error);
+      }
+      
+      const list = (json.data || json).slice(0, 10);
+      if (list.length === 0) {
+        throw new Error('No data returned');
+      }
+      
+      container.innerHTML = `<ul>${list.map(i => {
+        const title = i.title || i.trend_name || '未知趋势';
+        return `<li><span onclick="window.open('${tabInfo.search(title)}')">${title}</span><span class="hot-action" onclick="generateCreativeFromHot()">生成</span></li>`;
+      }).join('')}</ul>`;
+    })
+    .catch(error => {
+      console.error('SociaVault API error:', error);
+      // Use mock data as fallback
+      const mockList = mockData[tabKey] || [];
+      if (mockList.length > 0) {
+        container.innerHTML = `<ul>${mockList.map(i => {
+          const title = i.title || '未知趋势';
+          return `<li><span onclick="window.open('${tabInfo.search(title)}')">${title}</span><span class="hot-action" onclick="generateCreativeFromHot()">生成</span></li>`;
+        }).join('')}</ul>`;
+      } else {
+        container.innerHTML = '<div style="padding: 20px; text-align: center; color: #ef4444;">加载失败：可能是 API 地址错误或网络问题</div>';
+      }
+    });
+  } else {
+    // Use existing API
+    fetch(tabInfo.api)
+    .then(res => {
+      if (!res.ok) {
+        throw new Error(`HTTP ${res.status}: ${res.statusText}`);
+      }
+      return res.json();
+    })
+    .then(json => {
+      const list = (json.data || []).slice(0, 10);
+      if (list.length === 0) {
+        container.innerHTML = '<div style="padding: 20px; text-align: center; color: var(--text-secondary);">暂无热点数据</div>';
+        return;
+      }
+      container.innerHTML = `<ul>${list.map(i => {
+        const title = i.title || '未知趋势';
+        return `<li><span onclick="window.open('${tabInfo.search(title)}')">${title}</span><span class="hot-action" onclick="generateCreativeFromHot()">生成</span></li>`;
+      }).join('')}</ul>`;
+    })
+    .catch(error => {
+      console.error('API error:', error);
+      container.innerHTML = '<div style="padding: 20px; text-align: center; color: #ef4444;">加载失败：可能是网络问题或 API 不可用</div>';
+    });
+  }
+}
+
+// Settings functionality
+function initSettings() {
+  const settingsBtn = document.getElementById('settingsBtn');
+  const settingsModal = document.getElementById('settingsModal');
+  const closeSettings = document.getElementById('closeSettings');
+  const saveSettings = document.getElementById('saveSettings');
+  const sociaVaultApiKey = document.getElementById('sociaVaultApiKey');
+  const deepSeekApiKey = document.getElementById('deepSeekApiKey');
+  
+  // Load existing keys
+  sociaVaultApiKey.value = localStorage.getItem('SOCIAVAULT_API_KEY') || '';
+  deepSeekApiKey.value = localStorage.getItem('DEEPSEEK_API_KEY') || '';
+  
+  // Open modal
+  settingsBtn?.addEventListener('click', () => {
+    settingsModal.style.display = 'flex';
+  });
+  
+  // Close modal
+  closeSettings?.addEventListener('click', () => {
+    settingsModal.style.display = 'none';
+  });
+  
+  // Save settings
+  saveSettings?.addEventListener('click', () => {
+    const sociaVaultKey = sociaVaultApiKey.value.trim();
+    const deepSeekKey = deepSeekApiKey.value.trim();
+    
+    if (sociaVaultKey) {
+      localStorage.setItem('SOCIAVAULT_API_KEY', sociaVaultKey);
+    }
+    
+    if (deepSeekKey) {
+      localStorage.setItem('DEEPSEEK_API_KEY', deepSeekKey);
+    }
+    
+    settingsModal.style.display = 'none';
+    
+    // Refresh hot trends
+    const activeTab = document.querySelector('.hot-tab.active');
+    if (activeTab) {
+      const container = document.getElementById(`${activeTab.dataset.tab}Hot`);
+      if (container) {
+        container.innerHTML = ''; // Clear content to force reload
+        setActiveHotTab(activeTab.dataset.tab);
+      }
+    }
+  });
+  
+  // Close modal when clicking outside
+  settingsModal?.addEventListener('click', (e) => {
+    if (e.target === settingsModal) {
+      settingsModal.style.display = 'none';
+    }
+  });
+}
+
+document.querySelectorAll('.hot-tab').forEach(btn => btn.addEventListener('click', () => setActiveHotTab(btn.dataset.tab)));
+document.addEventListener('DOMContentLoaded', () => setActiveHotTab('weibo'));
+
+function translateAction() {
+  const source = document.getElementById('originText').value.trim();
+  const outputEl = document.getElementById('translatedOutput');
+  if(!source) return alert('请先输入文本。');
+  let key = localStorage.getItem('DEEPSEEK_API_KEY');
+  if(!key) { key = prompt('DeepSeek API Key：'); if(key) localStorage.setItem('DEEPSEEK_API_KEY', key); else return; }
+  
+  outputEl.value = '翻译中...';
+  fetch('https://api.deepseek.com/chat/completions', {
+    method: 'POST', headers: {'Content-Type': 'application/json', Authorization: `Bearer ${key}`},
+    body: JSON.stringify({
+      model: 'deepseek-chat',
+      messages: [{role:'system', content:'将以下内容翻译为目标语言，适用于短视频营销。'}, {role:'user', content:`目标：${document.getElementById('targetLang').value}\n\n${source}`}]
+    })
+  }).then(r=>r.json()).then(data=>{
+    outputEl.value = data?.choices?.[0]?.message?.content || '错误';
+    document.getElementById('marketingCharCount').textContent = outputEl.value.length;
+  });
+}
+
+function aiRefine(type) {
+  const current = document.getElementById('translatedOutput').value.trim();
+  const outputEl = document.getElementById('translatedOutput');
+  if(!current) return;
+  let key = localStorage.getItem('DEEPSEEK_API_KEY');
+  if(!key) return;
+  outputEl.value = '优化中...';
+  const prompt = type === 'shorten' ? '请精简以下营销文案，使其更有力。' : '请润色并增强文案的开头吸引力。';
+  fetch('https://api.deepseek.com/chat/completions', {
+    method: 'POST', headers: {'Content-Type': 'application/json', Authorization: `Bearer ${key}`},
+    body: JSON.stringify({ model: 'deepseek-chat', messages: [{role:'system', content:prompt}, {role:'user', content:current}] })
+  }).then(r=>r.json()).then(data=>{
+    outputEl.value = data?.choices?.[0]?.message?.content || '错误';
+    document.getElementById('marketingCharCount').textContent = outputEl.value.length;
+  });
+}
+
+function generateCreativeFromHot() {
+  // Get selected hot topic
+  const activeTab = document.querySelector('.hot-tab.active');
+  if (!activeTab) return alert('请先选择一个热点话题');
+  
+  const tabKey = activeTab.dataset.tab;
+  const hotList = document.getElementById(`${tabKey}Hot`);
+  if (!hotList) return alert('未找到热点数据');
+  
+  // Get top 5 hot topics
+  const hotItems = hotList.querySelectorAll('li');
+  if (hotItems.length === 0) return alert('暂无热点数据');
+  
+  const topics = Array.from(hotItems).slice(0, 5).map(item => {
+    const title = item.querySelector('span:first-child')?.textContent || '';
+    return title;
+  }).filter(Boolean);
+  
+  if (topics.length === 0) return alert('无法获取热点话题');
+  
+  // Get API key
+  let apiKey = localStorage.getItem('DEEPSEEK_API_KEY');
+  if (!apiKey) {
+    apiKey = prompt('请输入 DeepSeek API Key：');
+    if (!apiKey) return;
+    localStorage.setItem('DEEPSEEK_API_KEY', apiKey);
+  }
+  
+  // Show loading
+  const originalAlert = alert;
+  alert = function(msg) {
+    const loadingDiv = document.createElement('div');
+    loadingDiv.style.position = 'fixed';
+    loadingDiv.style.top = '50%';
+    loadingDiv.style.left = '50%';
+    loadingDiv.style.transform = 'translate(-50%, -50%)';
+    loadingDiv.style.background = 'var(--card)';
+    loadingDiv.style.padding = '24px';
+    loadingDiv.style.borderRadius = '12px';
+    loadingDiv.style.boxShadow = 'var(--shadow-lg)';
+    loadingDiv.style.zIndex = '99999';
+    loadingDiv.style.display = 'flex';
+    loadingDiv.style.flexDirection = 'column';
+    loadingDiv.style.alignItems = 'center';
+    loadingDiv.id = 'creativeLoading';
+    loadingDiv.innerHTML = '<div class="loader"></div><div style="margin-top:16px;">正在生成创意...</div>';
+    document.body.appendChild(loadingDiv);
+  };
+  
+  alert('生成中');
+  
+  // Call API
+  fetch('https://api.deepseek.com/chat/completions', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'Authorization': `Bearer ${apiKey}`
+    },
+    body: JSON.stringify({
+      model: 'deepseek-chat',
+      messages: [
+        {
+          role: 'system',
+          content: '你是一个创意营销专家，根据热点话题生成营销创意和内容策略。'
+        },
+        {
+          role: 'user',
+          content: `基于以下热点话题，生成3-5个营销创意和内容策略：\n${topics.map((topic, index) => `${index + 1}. ${topic}`).join('\n')}`
+        }
+      ]
+    })
+  })
+  .then(response => response.json())
+  .then(data => {
+    // Restore alert
+    alert = originalAlert;
+    
+    // Remove loading
+    const loadingDiv = document.getElementById('creativeLoading');
+    if (loadingDiv) loadingDiv.remove();
+    
+    // Show result
+    const result = data?.choices?.[0]?.message?.content || '无法生成创意';
+    alert(`AI 创意生成结果：\n\n${result}`);
+  })
+  .catch(error => {
+    // Restore alert
+    alert = originalAlert;
+    
+    // Remove loading
+    const loadingDiv = document.getElementById('creativeLoading');
+    if (loadingDiv) loadingDiv.remove();
+    
+    // Show error
+    alert('生成创意失败，请检查网络连接或API Key是否正确。');
+  });
+}
+
+window.onload = () => {
+  const gs = document.getElementById('globalSearch');
+  if (gs) gs.addEventListener('keydown', (e) => { if(e.key==='Enter') { renderTools(gs.value); renderPrompts(gs.value); renderVideos(gs.value); } });
+  document.getElementById('addToolBtn')?.addEventListener('click', addTool);
+  document.getElementById('toolSearch')?.addEventListener('input', (e) => renderTools(e.target.value));
+  
+  // Initialize settings
+  initSettings();
+  
+  // Deepseek Chat Toggle Logic
+  const chat = document.getElementById('deepseekChat');
+  document.getElementById('deepseekOpen')?.addEventListener('click', () => { chat.style.display='flex'; });
+  document.getElementById('deepseekChatClose')?.addEventListener('click', () => { chat.style.display='none'; });
+  
+  // Deepseek Chat Drag and Resize Functionality
+  function initChatWindow() {
+    const chatHeader = chat.querySelector('header');
+    let isDragging = false;
+    let startX, startY, startLeft, startTop;
+    
+    // Drag functionality
+    chatHeader.addEventListener('mousedown', (e) => {
+      isDragging = true;
+      startX = e.clientX;
+      startY = e.clientY;
+      startLeft = parseInt(chat.style.left) || 0;
+      startTop = parseInt(chat.style.top) || 0;
+      chatHeader.style.cursor = 'grabbing';
+    });
+    
+    document.addEventListener('mousemove', (e) => {
+      if (isDragging) {
+        const dx = e.clientX - startX;
+        const dy = e.clientY - startY;
+        chat.style.left = `${startLeft + dx}px`;
+        chat.style.top = `${startTop + dy}px`;
+        chat.style.right = 'auto';
+        chat.style.bottom = 'auto';
+      }
+    });
+    
+    document.addEventListener('mouseup', () => {
+      isDragging = false;
+      chatHeader.style.cursor = 'move';
+    });
+    
+    // Resize functionality
+    const resizeHandle = document.createElement('div');
+    resizeHandle.style.position = 'absolute';
+    resizeHandle.style.bottom = '0';
+    resizeHandle.style.right = '0';
+    resizeHandle.style.width = '12px';
+    resizeHandle.style.height = '12px';
+    resizeHandle.style.cursor = 'se-resize';
+    resizeHandle.style.background = 'var(--text)';
+    resizeHandle.style.borderRadius = '50%';
+    resizeHandle.style.zIndex = '10';
+    chat.appendChild(resizeHandle);
+    
+    let isResizing = false;
+    let startWidth, startHeight;
+    
+    resizeHandle.addEventListener('mousedown', (e) => {
+      isResizing = true;
+      startX = e.clientX;
+      startY = e.clientY;
+      startWidth = chat.offsetWidth;
+      startHeight = chat.offsetHeight;
+    });
+    
+    document.addEventListener('mousemove', (e) => {
+      if (isResizing) {
+        const dx = e.clientX - startX;
+        const dy = e.clientY - startY;
+        const newWidth = Math.max(300, startWidth + dx);
+        const newHeight = Math.max(400, startHeight + dy);
+        chat.style.width = `${newWidth}px`;
+        chat.style.height = `${newHeight}px`;
+      }
+    });
+    
+    document.addEventListener('mouseup', () => {
+      isResizing = false;
+    });
+  }
+  
+  // Initialize chat window functionality
+  if (chat) {
+    initChatWindow();
+  }
+  
+  // Deepseek Chat Send Logic
+  const deepseekInput = document.getElementById('deepseekInput');
+  const deepseekSend = document.getElementById('deepseekSend');
+  const deepseekMessages = document.getElementById('deepseekMessages');
+  
+  function sendMessage() {
+    const message = deepseekInput.value.trim();
+    if (!message) return;
+    
+    // Display user message
+    const userMessageEl = document.createElement('div');
+    userMessageEl.className = 'message user';
+    userMessageEl.textContent = message;
+    deepseekMessages.appendChild(userMessageEl);
+    
+    // Clear input
+    deepseekInput.value = '';
+    
+    // Scroll to bottom
+    deepseekMessages.scrollTop = deepseekMessages.scrollHeight;
+    
+    // Get API key
+    let apiKey = localStorage.getItem('DEEPSEEK_API_KEY');
+    if (!apiKey) {
+      apiKey = prompt('请输入 DeepSeek API Key：');
+      if (!apiKey) {
+        // Display error message if no API key
+        const errorMessageEl = document.createElement('div');
+        errorMessageEl.className = 'message ai';
+        errorMessageEl.textContent = '请先设置 DeepSeek API Key 才能使用聊天功能。';
+        deepseekMessages.appendChild(errorMessageEl);
+        deepseekMessages.scrollTop = deepseekMessages.scrollHeight;
+        return;
+      }
+      localStorage.setItem('DEEPSEEK_API_KEY', apiKey);
+    }
+    
+    // Display loading message
+    const loadingMessageEl = document.createElement('div');
+    loadingMessageEl.className = 'message ai';
+    loadingMessageEl.innerHTML = '<div class="loader"></div>';
+    deepseekMessages.appendChild(loadingMessageEl);
+    deepseekMessages.scrollTop = deepseekMessages.scrollHeight;
+    
+    // Call DeepSeek API
+    fetch('https://api.deepseek.com/chat/completions', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${apiKey}`
+      },
+      body: JSON.stringify({
+        model: 'deepseek-chat',
+        messages: [
+          { role: 'system', content: '你是一个智能助手，帮助用户解决问题。' },
+          { role: 'user', content: message }
+        ]
+      })
+    })
+    .then(response => response.json())
+    .then(data => {
+      // Remove loading message
+      deepseekMessages.removeChild(loadingMessageEl);
+      
+      // Display AI response
+      const aiMessageEl = document.createElement('div');
+      aiMessageEl.className = 'message ai';
+      aiMessageEl.textContent = data?.choices?.[0]?.message?.content || '抱歉，我无法生成回复。';
+      deepseekMessages.appendChild(aiMessageEl);
+      
+      // Scroll to bottom
+      deepseekMessages.scrollTop = deepseekMessages.scrollHeight;
+    })
+    .catch(error => {
+      // Remove loading message
+      deepseekMessages.removeChild(loadingMessageEl);
+      
+      // Display error message
+      const errorMessageEl = document.createElement('div');
+      errorMessageEl.className = 'message ai';
+      errorMessageEl.textContent = '抱歉，请求失败，请检查网络连接或API Key是否正确。';
+      deepseekMessages.appendChild(errorMessageEl);
+      
+      // Scroll to bottom
+      deepseekMessages.scrollTop = deepseekMessages.scrollHeight;
+    });
+  }
+  
+  // Add event listeners
+  deepseekSend?.addEventListener('click', sendMessage);
+  deepseekInput?.addEventListener('keypress', (e) => {
+    if (e.key === 'Enter') {
+      sendMessage();
+    }
+  });
+}
+</script>
+
+<div id="deepseekChat" class="deepseek-chat">
+  <header>
+    <span>终端 AI</span>
+    <button id="deepseekChatClose">✕</button>
+  </header>
+  <div class="messages" id="deepseekMessages">
+    <div class="message ai">您好，请问有什么可以帮您的吗？</div>
+  </div>
+  <div class="footer">
+    <input id="deepseekInput" placeholder="输入指令...">
+    <button id="deepseekSend">发送</button>
+  </div>
+</div>
+<button id="deepseekOpen" class="deepseek-open">⌘</button>
+
+<!-- Settings Button -->
+<button id="settingsBtn" class="deepseek-open" style="bottom: 96px;">⚙️</button>
+
+<!-- Settings Modal -->
+<div id="settingsModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 99999; justify-content: center; align-items: center;">
+  <div style="background: var(--card); padding: 32px; border-radius: 16px; width: 90%; max-width: 400px; box-shadow: var(--shadow-lg);">
+    <h3 style="margin-top: 0; margin-bottom: 24px;">API 配置</h3>
+    <div style="margin-bottom: 20px;">
+      <label style="display: block; margin-bottom: 8px; font-weight: 600;">SociaVault API Key</label>
+      <input type="password" id="sociaVaultApiKey" placeholder="输入 SociaVault API Key" style="width: 100%; padding: 12px; border-radius: var(--radius-input); border: 1px solid var(--border-light); font-family: var(--font);">
+    </div>
+    <div style="margin-bottom: 20px;">
+      <label style="display: block; margin-bottom: 8px; font-weight: 600;">DeepSeek API Key</label>
+      <input type="password" id="deepSeekApiKey" placeholder="输入 DeepSeek API Key" style="width: 100%; padding: 12px; border-radius: var(--radius-input); border: 1px solid var(--border-light); font-family: var(--font);">
+    </div>
+    <div style="display: flex; gap: 12px; justify-content: flex-end;">
+      <button id="closeSettings" class="secondary">取消</button>
+      <button id="saveSettings">保存</button>
+    </div>
+  </div>
+</div>
+
+  <!-- 拖拽上传覆盖层 -->
+  <div class="drag-overlay" id="dragOverlay">
+    <div>拖拽文件到此处或特定分类标签</div>
+  </div>
+
+  <script>
+  // 拖拽上传功能
+  (function() {
+    const dragOverlay = document.getElementById('dragOverlay');
+    let draggedFile = null;
+    let hoveredTag = null;
+
+    // 全局拖拽事件
+    document.addEventListener('dragenter', (e) => {
+      e.preventDefault();
+      document.body.classList.add('drag-active');
+      dragOverlay.classList.add('active');
+    });
+
+    document.addEventListener('dragover', (e) => {
+      e.preventDefault();
+    });
+
+    document.addEventListener('dragleave', (e) => {
+      e.preventDefault();
+      if (e.target === document.body || e.target === document.documentElement) {
+        document.body.classList.remove('drag-active');
+        dragOverlay.classList.remove('active');
+      }
+    });
+
+    document.addEventListener('drop', (e) => {
+      e.preventDefault();
+      document.body.classList.remove('drag-active');
+      dragOverlay.classList.remove('active');
+      
+      // 处理拖拽到页面其他区域的文件
+      const files = e.dataTransfer.files;
+      if (files.length > 0) {
+        const file = files[0];
+        if (file.type.startsWith('video/')) {
+          handleVideoDrop(file, '未分类');
+        } else {
+          showToast('只支持视频文件上传');
+        }
+      }
+    });
+
+    // 标签拖拽事件
+    const tags = document.querySelectorAll('.tag, .category-btn');
+    tags.forEach(tag => {
+      tag.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        hoveredTag = tag;
+        tag.classList.add('tag-drop-target');
+      });
+
+      tag.addEventListener('dragleave', (e) => {
+        e.preventDefault();
+        if (hoveredTag === tag) {
+          hoveredTag = null;
+          tag.classList.remove('tag-drop-target');
+        }
+      });
+
+      tag.addEventListener('drop', (e) => {
+        e.preventDefault();
+        tag.classList.remove('tag-drop-target');
+        
+        const files = e.dataTransfer.files;
+        if (files.length > 0) {
+          const file = files[0];
+          if (file.type.startsWith('video/')) {
+            const tagName = tag.textContent.trim();
+            handleVideoDrop(file, tagName);
+          } else {
+            showToast('只支持视频文件上传');
+          }
+        }
+        hoveredTag = null;
+      });
+    });
+
+    // 处理视频文件拖拽
+    function handleVideoDrop(file, tagName) {
+      uploadVideo(file, tagName);
+    }
+
+    // 显示Toast通知
+    function showToast(message) {
+      const toast = document.createElement('div');
+      toast.className = 'toast';
+      toast.textContent = message;
+      document.body.appendChild(toast);
+      
+      setTimeout(() => {
+        toast.style.animation = 'slideIn 0.3s ease-out reverse';
+        setTimeout(() => {
+          if (toast.parentNode) {
+            document.body.removeChild(toast);
+          }
+        }, 300);
+      }, 3000);
+    }
+  })();
+  </script>
+</body>
+</html>
